@@ -1,0 +1,42 @@
+{
+  "name": "radarward-check",
+  "version": "1.0.0",
+  "description": "One-time website check: HTTPS/SSL, security headers, robots.txt, sitemap, llms.txt, AI crawler access and noindex. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "radarward-check": "bin/radarward-check.js"
+  },
+  "exports": "./src/index.js",
+  "files": [
+    "bin",
+    "src",
+    "README_TR.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "seo",
+    "technical-seo",
+    "website-monitoring",
+    "security-headers",
+    "ssl",
+    "robots-txt",
+    "sitemap",
+    "llms-txt",
+    "ai-crawlers",
+    "noindex",
+    "cli"
+  ],
+  "author": "Radarward <info@radarward.com> (https://radarward.com)",
+  "homepage": "https://radarward.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Radarwardbot/radarward-check.git"
+  },
+  "bugs": "https://github.com/Radarwardbot/radarward-check/issues",
+  "license": "MIT"
+}

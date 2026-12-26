@@ -1,0 +1,51 @@
+name: Radarward Check
+description: One-time website check for HTTPS/SSL, security headers, robots.txt, sitemap, llms.txt, AI crawler access and noindex.
+author: Radarward
+branding:
+  icon: activity
+  color: blue
+
+inputs:
+  url:
+    description: Website to check, for example example.com
+    required: true
+  lang:
+    description: Output language, en or tr
+    default: en
+  fail-on:
+    description: "Fail the job on: none, fail (at least one FAIL) or warn (at least one WARN or FAIL)"
+    default: none
+  json:
+    description: Set to true to print the result as JSON in the log instead of a table
+    default: "false"
+  timeout:
+    description: Time limit per request in milliseconds
+    default: "10000"
+
+outputs:
+  score:
+    description: Score from 0 to 100 (empty if the site could not be checked)
+    value: ${{ steps.check.outputs.score }}
+  passes:
+    description: Number of passed checks
+    value: ${{ steps.check.outputs.passes }}
+  warns:
+    description: Number of warnings
+    value: ${{ steps.check.outputs.warns }}
+  fails:
+    description: Number of failed checks
+    value: ${{ steps.check.outputs.fails }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      # Inputs are passed as environment variables so they are never run as shell code.
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_LANG: ${{ inputs.lang }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_JSON: ${{ inputs.json }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+      run: node "$GITHUB_ACTION_PATH/src/action.js"

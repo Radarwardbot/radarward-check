@@ -1,0 +1,31 @@
+# Copy this file to .github/workflows/ in your own repository and change the address.
+name: Website check
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1" # every Monday at 06:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the website
+        id: site
+        uses: Radarwardbot/radarward-check@v1
+        with:
+          url: example.com
+          lang: en
+          fail-on: fail # none, fail or warn
+
+      - name: Use the result
+        if: always()
+        env:
+          SCORE: ${{ steps.site.outputs.score }}
+          FAILS: ${{ steps.site.outputs.fails }}
+        run: echo "Score $SCORE, failed checks $FAILS"
