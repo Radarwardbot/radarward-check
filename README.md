@@ -199,7 +199,7 @@ radarward-check is a free, open-source, one-time check that you run yourself. It
 - reports
 - MCP access for AI assistants
 
-The free plan covers 1 site, 500 pages per week and an uptime check every 5 minutes. Telegram, MCP and other advanced features are available on request: open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
+The free plan covers 1 site, 500 pages per week and an uptime check every 5 minutes. MCP and the read API are free on every plan. Write access, Telegram and other advanced features are available on request: open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
 If you only want to look now and then, this tool is enough.
 
