@@ -10,8 +10,8 @@ inputs:
     description: Website to check, for example example.com
     required: true
   lang:
-    description: Output language, en or tr
-    default: en
+    description: No longer used. Still accepted so that existing workflows keep working; the output is always in English
+    required: false
   fail-on:
     description: "Fail the job on: none, fail (at least one FAIL) or warn (at least one WARN or FAIL)"
     default: none
@@ -44,7 +44,6 @@ runs:
       # Inputs are passed as environment variables so they are never run as shell code.
       env:
         INPUT_URL: ${{ inputs.url }}
-        INPUT_LANG: ${{ inputs.lang }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_JSON: ${{ inputs.json }}
         INPUT_TIMEOUT: ${{ inputs.timeout }}

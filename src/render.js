@@ -1,4 +1,4 @@
-import { translate } from './messages.js';
+import { messages as t } from './messages.js';
 
 const COLORS = { pass: 32, warn: 33, fail: 31, info: 36 };
 const SYMBOLS = {
@@ -35,8 +35,7 @@ function wrap(text, width) {
   return lines;
 }
 
-export function renderTable(report, { lang = 'en', color = false, unicode = true, width = 100 } = {}) {
-  const t = translate(lang);
+export function renderTable(report, { color = false, unicode = true, width = 100 } = {}) {
   const sym = unicode ? SYMBOLS.unicode : SYMBOLS.ascii;
   const paint = (code, text) => (color ? `\u001b[${code}m${text}\u001b[0m` : text);
   const col1 = Math.max(t.columns.check.length, ...report.checks.map((c) => c.title.length));
@@ -58,11 +57,11 @@ export function renderTable(report, { lang = 'en', color = false, unicode = true
   }
   const scoreColor = report.score >= 80 ? 32 : report.score >= 50 ? 33 : 31;
   out.push(rule, `  ${paint(1, `${t.score}:`)} ${paint(scoreColor, `${report.score}/100`)}  (${t.counts(report.summary)})`);
-  out.push('', `  ${paint(36, ctaText(lang, unicode))}`, '');
+  out.push('', `  ${paint(36, ctaText(unicode))}`, '');
   return safeForActions(out.join('\n'));
 }
 
-export const ctaText = (lang, unicode) => (unicode ? translate(lang).cta : translate(lang).cta.replace('→', '->'));
+export const ctaText = (unicode) => (unicode ? t.cta : t.cta.replace('→', '->'));
 
 /** In GitHub Actions, text from the checked site must not be read as a workflow command. */
 export const safeForActions = (text, env = process.env) =>
@@ -73,8 +72,7 @@ const escapeMd = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\\`*_[\]|~@]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Markdown for the GitHub Actions job summary. */
-export function renderMarkdown(report, lang = 'en') {
-  const t = translate(lang);
+export function renderMarkdown(report) {
   const head = `### radarward-check: ${escapeMd(report.url)}\n\n`;
   if (report.error) return `${head}❌ ${escapeMd(report.error.message)}\n\n${report.cta}\n`;
   const rows = report.checks.map((c) => `| ${escapeMd(c.title)} | ${ICONS[c.status]} ${t.statuses[c.status]} | ${escapeMd(c.detail)} |`);

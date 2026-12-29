@@ -2,19 +2,17 @@
 import { appendFileSync } from 'node:fs';
 import { createReport, parseArgs } from './cli.js';
 import { renderMarkdown, renderTable, safeForActions } from './render.js';
-import { translate } from './messages.js';
+import { messages as t } from './messages.js';
 import { shouldFail } from './score.js';
 
-const { INPUT_URL = '', INPUT_LANG, INPUT_FAIL_ON, INPUT_TIMEOUT, INPUT_JSON } = process.env;
+const { INPUT_URL = '', INPUT_FAIL_ON, INPUT_TIMEOUT, INPUT_JSON } = process.env;
 
 const { options, errors } = parseArgs([
-  `--lang=${INPUT_LANG || 'en'}`,
   `--fail-on=${INPUT_FAIL_ON || 'none'}`,
   `--timeout=${INPUT_TIMEOUT || '10000'}`,
 ]);
 options.sites = [INPUT_URL];
 const usageErrors = errors.filter(([key]) => key !== 'one');
-const t = translate(options.lang);
 
 // Newlines and "%" have a special meaning in workflow commands.
 const annotate = (text) =>
@@ -27,10 +25,10 @@ if (usageErrors.length) {
 } else {
   const { report, error } = await createReport(INPUT_URL, options);
   if (INPUT_JSON === 'true') console.log(JSON.stringify(report, null, 2));
-  else if (!error) console.log(renderTable(report, { lang: options.lang, width: 120 }));
+  else if (!error) console.log(renderTable(report, { width: 120 }));
 
   const { GITHUB_STEP_SUMMARY: summaryFile, GITHUB_OUTPUT: outputFile } = process.env;
-  if (summaryFile) appendFileSync(summaryFile, renderMarkdown(report, options.lang));
+  if (summaryFile) appendFileSync(summaryFile, renderMarkdown(report));
   if (outputFile) {
     const { pass, warn, fail } = report.summary;
     appendFileSync(outputFile, `score=${report.score ?? ''}\npasses=${pass}\nwarns=${warn}\nfails=${fail}\n`);

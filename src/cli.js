@@ -1,16 +1,17 @@
 import { CheckError, checkSite } from './run.js';
 import { buildErrorReport, buildReport, errorMessage } from './report.js';
 import { ctaText, renderTable, safeForActions, supportsColor, supportsUnicode } from './render.js';
-import { LANGUAGES, translate } from './messages.js';
+import { messages as t } from './messages.js';
 import { shouldFail } from './score.js';
 import { VERSION } from './version.js';
 
 const FLAGS = { '--json': 'json', '--no-color': 'noColor', '--help': 'help', '-h': 'help', '--version': 'version', '-v': 'version' };
+// --lang is accepted for backward compatibility and ignored: the output is always in English.
 const VALUES = { '--lang': 'lang', '--fail-on': 'failOn', '--timeout': 'timeout' };
 
 /** @returns {{options: object, errors: [string, ...string[]][]}} */
 export function parseArgs(argv) {
-  const options = { lang: 'en', failOn: 'none', timeout: 10000, sites: [] };
+  const options = { failOn: 'none', timeout: 10000, sites: [] };
   const errors = [];
   for (let i = 0; i < argv.length; i++) {
     const [, name, inline] = argv[i].match(/^(--[^=]+)=(.*)$/s) ?? [null, argv[i]];
@@ -19,35 +20,29 @@ export function parseArgs(argv) {
     else if (name.startsWith('-')) errors.push(['unknown', name]);
     else options.sites.push(name);
   }
-  if (!Object.hasOwn(LANGUAGES, options.lang)) {
-    errors.push(['value', '--lang', 'en, tr']);
-    options.lang = 'en';
-  }
   if (!['none', 'fail', 'warn'].includes(options.failOn)) errors.push(['value', '--fail-on', 'fail, warn']);
   const timeout = Number(options.timeout);
-  if (!Number.isInteger(timeout) || timeout < 1 || timeout > 600000) errors.push(['value', '--timeout', translate(options.lang).positive]);
+  if (!Number.isInteger(timeout) || timeout < 1 || timeout > 600000) errors.push(['value', '--timeout', t.positive]);
   options.timeout = timeout;
   if (options.sites.length !== 1) errors.push(['one']);
   return { options, errors };
 }
 
 /** Never throws for a site that cannot be checked: returns a report with `error` instead. */
-export async function createReport(site, { lang, timeout }) {
+export async function createReport(site, { timeout }) {
   try {
-    return { report: buildReport(await checkSite(site, { timeout }), lang) };
+    return { report: buildReport(await checkSite(site, { timeout })) };
   } catch (err) {
     const error = err instanceof CheckError ? err : new CheckError('internal', { message: String(err?.message ?? err) });
-    return { report: buildErrorReport(site, error, lang), error };
+    return { report: buildErrorReport(site, error), error };
   }
 }
 
 /** Runs the command and returns the exit code. */
 export async function main(argv, { stdout = process.stdout, stderr = process.stderr, env = process.env } = {}) {
   const { options, errors } = parseArgs(argv);
-  const { lang } = options;
-  const t = translate(lang);
   const unicode = supportsUnicode(env);
-  const cta = ctaText(lang, unicode);
+  const cta = ctaText(unicode);
 
   if (options.help) {
     stdout.write(`${t.help}\n${cta}\n`);
@@ -67,10 +62,10 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
   if (options.json) {
     stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   } else if (error) {
-    stderr.write(safeForActions(`${t.error}: ${errorMessage(error, lang)}\n\n${cta}\n`, env));
+    stderr.write(safeForActions(`${t.error}: ${errorMessage(error)}\n\n${cta}\n`, env));
   } else {
     const color = !options.noColor && supportsColor(stdout, env);
-    stdout.write(`${renderTable(report, { lang, color, unicode, width: stdout.columns || 100 })}\n`);
+    stdout.write(`${renderTable(report, { color, unicode, width: stdout.columns || 100 })}\n`);
   }
   if (error) return 2;
   return shouldFail(report.summary, options.failOn) ? 1 : 0;

@@ -20,7 +20,6 @@ jobs:
         uses: Radarwardbot/radarward-check@v1
         with:
           url: example.com
-          lang: en
           fail-on: fail # none, fail or warn
 
       - name: Use the result

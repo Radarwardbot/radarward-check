@@ -1,7 +1,5 @@
 # radarward-check
 
-**English** · [Türkçe](README_TR.md)
-
 [![CI](https://github.com/Radarwardbot/radarward-check/actions/workflows/ci.yml/badge.svg)](https://github.com/Radarwardbot/radarward-check/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
@@ -64,7 +62,6 @@ More examples:
 
 ```bash
 npx github:Radarwardbot/radarward-check https://example.com/page --json
-npx github:Radarwardbot/radarward-check example.com --lang tr
 npx github:Radarwardbot/radarward-check example.com --fail-on fail
 ```
 
@@ -82,7 +79,6 @@ node radarward-check/bin/radarward-check.js example.com
 | Option | Meaning | Default |
 | --- | --- | --- |
 | `--json` | Print the result as JSON | Table |
-| `--lang <en\|tr>` | Output language | `en` |
 | `--fail-on <fail\|warn>` | Exit with 1 on at least one FAIL (`fail`), or on at least one WARN or FAIL (`warn`) | Off |
 | `--timeout <ms>` | Time limit per request | `10000` |
 | `--no-color` | Turn colors off. The `NO_COLOR` variable works too | Colors in a terminal |
@@ -126,7 +122,7 @@ The score is a quick overview, not a guarantee. A site with `noindex` can still 
 
 ## JSON output
 
-`--json` prints one object. `id` and `status` values stay the same in every language, so use those in your code.
+`--json` prints one object. Use the `id` and `status` values in your code; titles and details are meant for people.
 
 ```json
 {
@@ -172,7 +168,6 @@ The result appears in the job summary. A complete workflow that runs on push and
 | Input | Meaning | Default |
 | --- | --- | --- |
 | `url` | Website to check (required) | |
-| `lang` | `en` or `tr` | `en` |
 | `fail-on` | `none`, `fail` or `warn` | `none` |
 | `json` | `true` prints JSON in the log instead of the table | `false` |
 | `timeout` | Time limit per request in milliseconds | `10000` |
@@ -195,14 +190,16 @@ There is nothing to install or build. The tests run against local servers and ne
 
 radarward-check is a free, open-source, one-time check that you run yourself. It looks at one page and a few public files, and it forgets the result when it is done.
 
-[Radarward](https://radarward.com) is a paid 24/7 monitoring service with a free trial. It adds:
+[Radarward](https://github.com/Radarwardbot/radarward) is a hosted service that monitors your site 24/7, with a free plan. It adds:
 
-- alerts by email, Telegram and webhook
+- alerts by email and Telegram
 - history and score changes
 - deep crawls of many pages
 - AI-written fixes, and WordPress fixes
 - reports
 - MCP access for AI assistants
+
+The free plan covers 1 site, 500 pages per week and an uptime check every 5 minutes. Telegram, MCP and other advanced features are available on request: open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
 If you only want to look now and then, this tool is enough.
 
@@ -220,6 +217,7 @@ That is your decision. Blocking training crawlers is common and does not lower t
 
 ## Related
 
+- [radarward](https://github.com/Radarwardbot/radarward): Radarward documentation, roadmap and feedback
 - [radarward-skills](https://github.com/Radarwardbot/radarward-skills): Free website check skill for Claude Code, Cursor and Codex
 - [radarward-mcp](https://github.com/Radarwardbot/radarward-mcp): MCP connection for AI assistants
 - [radarward-examples](https://github.com/Radarwardbot/radarward-examples): Examples for the free check API

@@ -9,8 +9,7 @@
   "exports": "./src/index.js",
   "files": [
     "bin",
-    "src",
-    "README_TR.md"
+    "src"
   ],
   "scripts": {
     "test": "node --test test/*.test.js"

@@ -95,31 +95,36 @@ test('--fail-on exit codes', async () => {
   assert.equal((await check(['--fail-on', 'fail'])).code, 1);
 });
 
-test('terminal output, language and colors', async () => {
+test('terminal output and colors', async () => {
   const en = await cli([site.url], trusted);
   assert.match(en.stdout, /Check +Status +Detail/);
   assert.match(en.stdout, /Score: 100\/100/);
   assert.match(en.stdout.trimEnd(), /https:\/\/radarward\.com$/);
   assert.doesNotMatch(en.stdout, /\u001b/);
-  const tr = await cli([site.url, '--lang', 'tr'], trusted);
-  assert.match(tr.stdout, /Kontrol +Durum +Ayrıntı/);
-  assert.match(tr.stdout, /Bunu 7\/24 izleyin/);
-  assert.match((await check(['--lang', 'tr'])).report.cta, /^Bunu 7\/24 izleyin/);
   assert.match((await cli([site.url], { ...trusted, FORCE_COLOR: '1' })).stdout, /\u001b\[32m/);
   assert.doesNotMatch((await cli([site.url, '--no-color'], { ...trusted, FORCE_COLOR: '1' })).stdout, /\u001b/);
+});
+
+test('the old --lang option is accepted and the output stays in English', async () => {
+  for (const args of [['--lang', 'tr'], ['--lang=tr'], ['--lang', 'en']]) {
+    const out = await cli([site.url, ...args], trusted);
+    assert.equal(out.code, 0);
+    assert.match(out.stdout, /Check +Status +Detail/);
+    assert.equal((await check(args)).report.cta, CTA);
+  }
+  assert.match((await cli(['-h', '--lang', 'tr'])).stdout, /Usage:/);
 });
 
 test('--help and --version', async () => {
   const help = await cli(['--help']);
   assert.equal(help.code, 0);
   assert.match(help.stdout, /--fail-on/);
-  assert.match((await cli(['-h', '--lang', 'tr'])).stdout, /Kullanım/);
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   assert.equal((await cli(['--version'])).stdout.trim(), version);
 });
 
 test('wrong usage exits with 2', async () => {
-  for (const args of [[], ['a.com', 'b.com'], ['a.com', '--nope'], ['a.com', '--lang', 'de'], ['a.com', '--fail-on', 'x'],
+  for (const args of [[], ['a.com', 'b.com'], ['a.com', '--nope'], ['a.com', '--fail-on', 'x'],
     ['a.com', '--timeout', 'soon'], ['a.com', '--timeout']]) {
     const { code, stdout, stderr } = await cli(args);
     assert.equal(code, 2, args.join(' '));
@@ -177,8 +182,8 @@ test('GitHub Action: summary, outputs and exit codes', async () => {
   JSON.parse((await action({ INPUT_JSON: 'true' })).stdout);
   assert.equal((await action({ INPUT_FAIL_ON: 'x' })).code, 2);
 
-  const broken = await action({ INPUT_URL: 'foo bar', INPUT_LANG: 'tr' });
+  const broken = await action({ INPUT_URL: 'foo bar', INPUT_LANG: 'tr' /* set by old workflows */ });
   assert.equal(broken.code, 2);
   assert.match(broken.stdout, /^::error::/);
-  assert.match(broken.summary, /haber alın → https:\/\/radarward\.com\n$/);
+  assert.match(broken.summary, /something breaks → https:\/\/radarward\.com\n$/);
 });

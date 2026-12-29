@@ -69,7 +69,7 @@ test('many wildcards stay fast', () => {
 });
 
 test('percent-encoding is normalized', () => {
-  assert.equal(allowed('User-agent: *\nDisallow: /ürün', 'x', '/%c3%bcr%C3%BCn'), false);
+  assert.equal(allowed('User-agent: *\nDisallow: /übü', 'x', '/%c3%bcb%C3%BC'), false);
 });
 
 test('comments, BOM, CR line ends and sitemaps', () => {

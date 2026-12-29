@@ -1,4 +1,4 @@
-import { translate } from './messages.js';
+import { messages as t } from './messages.js';
 import { countsOf, scoreOf } from './score.js';
 
 // Titles and details can contain text sent by the checked site. Control characters
@@ -8,9 +8,8 @@ const clean = (text, max = 300) => {
   return line.length > max ? `${line.slice(0, max - 3)}...` : line;
 };
 
-/** Turns raw results into the public (JSON) report in the given language. */
-export function buildReport({ url, checkedAt, results }, lang = 'en') {
-  const t = translate(lang);
+/** Turns raw results into the public (JSON) report. */
+export function buildReport({ url, checkedAt, results }) {
   const checks = results.map(({ id, status, msg: [key, params], data }) => ({
     id,
     status,
@@ -22,17 +21,16 @@ export function buildReport({ url, checkedAt, results }, lang = 'en') {
 }
 
 /** Same shape as a report, for a check that could not run. */
-export function buildErrorReport(input, error, lang = 'en') {
-  const t = translate(lang);
+export function buildErrorReport(input, error) {
   return {
     url: input,
     checkedAt: new Date().toISOString(),
     score: null,
     summary: { pass: 0, warn: 0, fail: 0, info: 0 },
     checks: [],
-    error: { code: error.code, message: errorMessage(error, lang) },
+    error: { code: error.code, message: errorMessage(error) },
     cta: t.cta,
   };
 }
 
-export const errorMessage = (error, lang = 'en') => clean(translate(lang).errors[error.code](error.params));
+export const errorMessage = (error) => clean(t.errors[error.code](error.params));

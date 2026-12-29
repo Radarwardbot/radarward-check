@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { checkHeaders, checkIndexing, checkLlms, checkResponseTime, isSitemap, judgeCertificate, xRobotsNoindex } from '../src/checks.js';
 import { metaTags } from '../src/html.js';
 import { WEIGHTS, countsOf, scoreOf, shouldFail } from '../src/score.js';
-import { LANGUAGES } from '../src/messages.js';
+import { messages } from '../src/messages.js';
 import { parseTarget } from '../src/target.js';
 import { buildReport } from '../src/report.js';
 import { renderMarkdown, renderTable, supportsColor, supportsUnicode } from '../src/render.js';
@@ -128,31 +128,27 @@ test('scoring', () => {
   assert.equal(shouldFail({ warn: 1, fail: 1 }, 'none'), false);
 });
 
-test('both languages have the same texts', () => {
-  const { en, tr } = LANGUAGES;
-  for (const part of ['titles', 'details', 'errors', 'usage', 'statuses']) {
-    assert.deepEqual(Object.keys(tr[part]).sort(), Object.keys(en[part]).sort());
-  }
-  assert.deepEqual(Object.keys(en.titles).sort(), Object.keys(WEIGHTS).sort());
+test('every check has a title and a weight', () => {
+  assert.deepEqual(Object.keys(messages.titles).sort(), Object.keys(WEIGHTS).sort());
 });
 
 test('addresses', () => {
   assert.equal(parseTarget('example.com').href, 'https://example.com/');
   assert.equal(parseTarget('http://example.com/a?b#c').href, 'http://example.com/a?b');
   assert.equal(parseTarget('localhost:8080').port, '8080');
-  assert.equal(parseTarget('türkiye.com').hostname, 'xn--trkiye-3ya.com');
+  assert.equal(parseTarget('bücher.example').hostname, 'xn--bcher-kva.example');
   assert.equal(parseTarget('http://[::1]:80/').hostname, '[::1]');
   for (const bad of ['', 'foo', 'foo bar', 'ftp://example.com', 'https://user:pw@example.com', 'a..com', '-a.com', 'javascript:alert(1)']) {
     assert.throws(() => parseTarget(bad), { code: 'invalid_domain' }, bad);
   }
 });
 
-const report = (lang, value = 'x') =>
+const report = (value = 'x') =>
   buildReport({ url: 'https://example.com/', checkedAt: '2026-01-01T00:00:00.000Z',
-    results: [{ id: 'referrer-policy', status: 'warn', msg: ['header.invalid', { value }] }] }, lang);
+    results: [{ id: 'referrer-policy', status: 'warn', msg: ['header.invalid', { value }] }] });
 
 test('text from the site cannot control the terminal, Markdown or workflow commands', () => {
-  const hostile = report('en', '\u001b[31m\n::error::x | <img src=x> [a](b)');
+  const hostile = report('\u001b[31m\n::error::x | <img src=x> [a](b)');
   const table = renderTable(hostile, { color: false });
   assert.doesNotMatch(table, /\u001b/);
   const markdown = renderMarkdown(hostile);
@@ -160,13 +156,13 @@ test('text from the site cannot control the terminal, Markdown or workflow comma
   assert.equal(markdown.split('\n').filter((l) => l.startsWith('| Referrer')).length, 1);
 });
 
-test('table symbols, language and call to action', () => {
-  const ascii = renderTable(report('tr'), { lang: 'tr', unicode: false });
-  assert.match(ascii, /! UYARI/);
-  assert.match(ascii.trimEnd(), /Bunu 7\/24 izleyin, bir şey bozulunca haber alın -> https:\/\/radarward\.com$/);
-  assert.match(renderTable(report('en')).trimEnd(), /▲ WARN[\s\S]*something breaks → https:\/\/radarward\.com$/);
-  assert.match(renderTable(report('en'), { color: true }), /\u001b\[33m/);
-  assert.match(renderMarkdown(report('tr'), 'tr').trimEnd(), /haber alın → https:\/\/radarward\.com$/);
+test('table symbols and call to action', () => {
+  const ascii = renderTable(report(), { unicode: false });
+  assert.match(ascii, /! WARN/);
+  assert.match(ascii.trimEnd(), /something breaks -> https:\/\/radarward\.com$/);
+  assert.match(renderTable(report()).trimEnd(), /▲ WARN[\s\S]*something breaks → https:\/\/radarward\.com$/);
+  assert.match(renderTable(report(), { color: true }), /\u001b\[33m/);
+  assert.match(renderMarkdown(report()).trimEnd(), /something breaks → https:\/\/radarward\.com$/);
 });
 
 test('color and symbol detection', () => {
