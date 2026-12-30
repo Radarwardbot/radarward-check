@@ -190,16 +190,17 @@ There is nothing to install or build. The tests run against local servers and ne
 
 radarward-check is a free, open-source, one-time check that you run yourself. It looks at one page and a few public files, and it forgets the result when it is done.
 
-[Radarward](https://github.com/Radarwardbot/radarward) is a hosted service that monitors your site 24/7, with a free plan. It adds:
+[Radarward](https://github.com/Radarwardbot/radarward) is your 24/7 AI agent for SEO, uptime and security, with a free plan. It adds:
 
 - alerts by email and Telegram
 - history and score changes
 - deep crawls of many pages
 - AI-written fixes, and WordPress fixes
+- Google Search Console data and a public status page
 - reports
 - MCP access for AI assistants
 
-The free plan covers 1 site, 500 pages per week and an uptime check every 5 minutes. MCP and the read API are free on every plan. Write access, Telegram and other advanced features are available on request: open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
+The free plan covers 1 site, 500 pages per week and an uptime check every 5 minutes. MCP, the read API, Google Search Console data and a public status page are free on every plan. Write access, Telegram and other advanced features are available on request: open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
 If you only want to look now and then, this tool is enough.
 
