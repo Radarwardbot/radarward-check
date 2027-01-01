@@ -1,5 +1,14 @@
 # radarward-check
 
+> [!IMPORTANT]
+> **This project has been replaced by [radarward-cli](https://github.com/Radarwardbot/radarward-cli).** It runs the same checks and adds on-page SEO and broken links:
+>
+> ```bash
+> npx github:Radarwardbot/radarward-cli check example.com
+> ```
+>
+> For GitHub Actions, use [radarward-action](https://github.com/Radarwardbot/radarward-action) instead of `Radarwardbot/radarward-check@v1`. This repository is archived and read-only. It gets no more updates, and the text below is kept for reference.
+
 [![CI](https://github.com/Radarwardbot/radarward-check/actions/workflows/ci.yml/badge.svg)](https://github.com/Radarwardbot/radarward-check/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
